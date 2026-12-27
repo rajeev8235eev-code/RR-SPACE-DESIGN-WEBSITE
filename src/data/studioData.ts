@@ -67,8 +67,8 @@ export const IMAGES = {
 } as const;
 
 export const STUDIO_METRICS = [
-  { value: '14+', label: 'Years in Practice', detail: 'Est. 2012' },
-  { value: '68', label: 'Completed Spaces', detail: 'Residential & Commercial' },
+  { value: '6+', label: 'Years in Practice', detail: 'Est. 2020' },
+  { value: '26', label: 'Completed Spaces', detail: 'Residential & Commercial' },
   { value: '6', label: 'Active Build Sites', detail: 'Structure & Interiors' },
   { value: '96%', label: 'On-Schedule Delivery', detail: 'Last 24 Turnkey Handovers' },
 ];
