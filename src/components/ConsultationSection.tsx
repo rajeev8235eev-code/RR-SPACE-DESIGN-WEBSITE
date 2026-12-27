@@ -1,11 +1,27 @@
 import { useState, useEffect, type FormEvent } from 'react';
-import { CheckCircle2, AlertCircle, Trash2, Calendar, ArrowRight } from 'lucide-react';
+import {
+  CheckCircle2,
+  AlertCircle,
+  Trash2,
+  Calendar,
+  ArrowRight,
+  MessageCircle,
+  Loader2,
+  Mail,
+} from 'lucide-react';
 import {
   PROJECT_TYPES,
   CONSULTATION_MODES,
   TIME_SLOTS,
   BUDGET_RANGES,
 } from '../data/studioData';
+import {
+  FORMSUBMIT_ENDPOINT,
+  STUDIO_EMAIL,
+  buildFormSubmitPayload,
+  buildWhatsAppUrl,
+  buildDirectWhatsAppUrl,
+} from '../utils/consultationNotifications';
 
 export interface ConsultationBooking {
   id: string;
@@ -65,6 +81,8 @@ export function ConsultationSection({
   const [brief, setBrief] = useState('');
 
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [emailStatus, setEmailStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
   const [submittedBooking, setSubmittedBooking] = useState<ConsultationBooking | null>(null);
   const [savedBookings, setSavedBookings] = useState<ConsultationBooking[]>(loadSavedBookings);
   const [showSavedPanel, setShowSavedPanel] = useState(false);
@@ -114,8 +132,10 @@ export function ConsultationSection({
     return next;
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
+
     const validationErrors = validate();
     setErrors(validationErrors);
     if (Object.keys(validationErrors).length > 0) {
@@ -148,10 +168,38 @@ export function ConsultationSection({
     persistBookings(updated);
     setSubmittedBooking(booking);
     setErrors({});
+    setIsSubmitting(true);
+    setEmailStatus('sending');
+
+    try {
+      const response = await fetch(FORMSUBMIT_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify(buildFormSubmitPayload(booking)),
+      });
+
+      if (!response.ok) {
+        setEmailStatus('error');
+        return;
+      }
+
+      const data = await response.json().catch(() => null);
+      const isSuccess =
+        data && (data.success === true || data.success === 'true');
+      setEmailStatus(isSuccess ? 'sent' : 'error');
+    } catch {
+      setEmailStatus('error');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleResetForm = () => {
     setSubmittedBooking(null);
+    setEmailStatus('idle');
     setFullName('');
     setEmail('');
     setPhone('');
@@ -251,6 +299,20 @@ export function ConsultationSection({
                 <dd className="font-medium text-[#141517]">RRSPACEDESIGN.COM</dd>
               </div>
               <div>
+                <dt className="text-[#6C7077] text-[12px] mb-1">WhatsApp</dt>
+                <dd>
+                  <a
+                    href={buildDirectWhatsAppUrl()}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 font-medium text-[#1F3A34] hover:underline underline-offset-4 transition-colors"
+                  >
+                    <MessageCircle size={14} />
+                    <span>Chat on WhatsApp</span>
+                  </a>
+                </dd>
+              </div>
+              <div>
                 <dt className="text-[#6C7077] text-[12px] mb-1">Consultation Hours</dt>
                 <dd className="text-[#141517]">Mon – Sat, 10:00 AM – 6:30 PM</dd>
               </div>
@@ -327,6 +389,17 @@ export function ConsultationSection({
                             <p className="text-[13px] text-[#6C7077] pt-1">
                               {booking.brief}
                             </p>
+                            <div className="pt-2">
+                              <a
+                                href={buildWhatsAppUrl(booking)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#1F3A34] hover:underline underline-offset-4"
+                              >
+                                <MessageCircle size={13} />
+                                <span>Send on WhatsApp</span>
+                              </a>
+                            </div>
                           </div>
                           <button
                             type="button"
@@ -384,18 +457,50 @@ export function ConsultationSection({
                   </div>
                 </dl>
 
+                <div className="mb-6 rounded-[4px] border border-[#D2D1C9] bg-[#F9F9F7] p-4 text-[13px]">
+                  {emailStatus === 'sending' && (
+                    <p className="flex items-center gap-2 text-[#52565E]">
+                      <Loader2 size={15} className="animate-spin shrink-0" />
+                      <span>Sending booking details to {STUDIO_EMAIL}...</span>
+                    </p>
+                  )}
+                  {emailStatus === 'sent' && (
+                    <p className="flex items-center gap-2 text-[#1F3A34] font-medium">
+                      <Mail size={15} className="shrink-0" />
+                      <span>Sent to {STUDIO_EMAIL}. Tap below to also notify us on WhatsApp.</span>
+                    </p>
+                  )}
+                  {emailStatus === 'error' && (
+                    <p className="flex items-center gap-2 text-[#9A3412]">
+                      <AlertCircle size={15} className="shrink-0" />
+                      <span>
+                        Could not send email automatically right now. Please tap below to send your details on WhatsApp.
+                      </span>
+                    </p>
+                  )}
+                </div>
+
                 <div className="flex flex-wrap gap-3">
+                  <a
+                    href={buildWhatsAppUrl(submittedBooking)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-2.5 text-[14px] font-medium text-[#F5F5F2] bg-[#1F3A34] hover:bg-[#172B27] rounded-[4px] transition-colors whitespace-nowrap"
+                  >
+                    <MessageCircle size={16} />
+                    <span>Send Details on WhatsApp</span>
+                  </a>
                   <button
                     type="button"
                     onClick={handleResetForm}
-                    className="px-5 py-2.5 text-[13px] font-medium text-[#F5F5F2] bg-[#1F3A34] hover:bg-[#172B27] rounded-[4px] transition-colors cursor-pointer whitespace-nowrap"
+                    className="min-h-[44px] px-5 py-2.5 text-[13px] font-medium text-[#141517] bg-[#ECECE7] hover:bg-[#DFDFD9] rounded-[4px] transition-colors cursor-pointer whitespace-nowrap"
                   >
                     Book Another Session
                   </button>
                   <button
                     type="button"
                     onClick={() => setShowSavedPanel(true)}
-                    className="px-5 py-2.5 text-[13px] font-medium text-[#141517] bg-[#ECECE7] hover:bg-[#DFDFD9] rounded-[4px] transition-colors cursor-pointer whitespace-nowrap"
+                    className="min-h-[44px] px-5 py-2.5 text-[13px] font-medium text-[#141517] bg-[#ECECE7] hover:bg-[#DFDFD9] rounded-[4px] transition-colors cursor-pointer whitespace-nowrap"
                   >
                     View Saved Requests ({savedBookings.length})
                   </button>
@@ -675,14 +780,24 @@ export function ConsultationSection({
 
                 <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <p className="text-[12px] text-[#6C7077]">
-                    No fee for the initial 45-minute scope review.
+                    No fee for the initial 45-minute scope review. Details go to email &amp; WhatsApp.
                   </p>
                   <button
                     type="submit"
-                    className="inline-flex items-center justify-center gap-2 min-h-[44px] px-7 py-2.5 text-[14px] font-medium text-[#F5F5F2] bg-[#1F3A34] hover:bg-[#172B27] rounded-[4px] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F3A34]"
+                    disabled={isSubmitting}
+                    className="inline-flex items-center justify-center gap-2 min-h-[44px] px-7 py-2.5 text-[14px] font-medium text-[#F5F5F2] bg-[#1F3A34] hover:bg-[#172B27] disabled:opacity-70 rounded-[4px] transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F3A34]"
                   >
-                    <span>Confirm Consultation</span>
-                    <ArrowRight size={15} />
+                    {isSubmitting ? (
+                      <>
+                        <Loader2 size={15} className="animate-spin" />
+                        <span>Sending Request...</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>Confirm Consultation</span>
+                        <ArrowRight size={15} />
+                      </>
+                    )}
                   </button>
                 </div>
               </form>
