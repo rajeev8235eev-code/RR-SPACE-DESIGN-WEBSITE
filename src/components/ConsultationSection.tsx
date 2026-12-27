@@ -283,10 +283,10 @@ export function ConsultationSection({
                 <dt className="text-[#6C7077] text-[12px] mb-1">Email (Gmail)</dt>
                 <dd>
                   <a
-                    href="mailto:rajeev8235eev@gmail.com"
+                    href="mailto:rrspacedesign@gmail.com"
                     className="font-medium text-[#141517] hover:text-[#1F3A34] transition-colors break-all"
                   >
-                    rajeev8235eev@gmail.com
+                    rrspacedesign@gmail.com
                   </a>
                 </dd>
               </div>
@@ -300,10 +300,6 @@ export function ConsultationSection({
                     +91 82352 68428
                   </a>
                 </dd>
-              </div>
-              <div>
-                <dt className="text-[#6C7077] text-[12px] mb-1">Website</dt>
-                <dd className="font-medium text-[#141517]">RRSPACEDESIGN.COM</dd>
               </div>
               <div>
                 <dt className="text-[#6C7077] text-[12px] mb-1">WhatsApp</dt>

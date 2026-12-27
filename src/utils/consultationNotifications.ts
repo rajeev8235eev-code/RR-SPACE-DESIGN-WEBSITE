@@ -1,7 +1,7 @@
 import type { ConsultationBooking } from '../components/ConsultationSection';
 
 export const STUDIO_WHATSAPP_NUMBER = '918235268428';
-export const STUDIO_EMAIL = 'rajeev8235eev@gmail.com';
+export const STUDIO_EMAIL = 'rrspacedesign@gmail.com';
 export const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
 
 export function getWeb3FormsAccessKey(): string {

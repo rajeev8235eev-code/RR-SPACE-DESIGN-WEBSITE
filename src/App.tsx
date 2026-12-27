@@ -133,10 +133,10 @@ export default function App() {
                   <div>
                     <p className="text-[12px] text-[#6C7077] mb-0.5">Email</p>
                     <a
-                      href="mailto:rajeev8235eev@gmail.com"
+                      href="mailto:rrspacedesign@gmail.com"
                       className="font-medium text-[#141517] hover:text-[#1F3A34] transition-colors break-all"
                     >
-                      rajeev8235eev@gmail.com
+                      rrspacedesign@gmail.com
                     </a>
                   </div>
                 </div>
@@ -146,8 +146,6 @@ export default function App() {
                 <span>Interior Design</span>
                 <span aria-hidden="true">·</span>
                 <span>Building Construction</span>
-                <span aria-hidden="true">·</span>
-                <span>RRSPACEDESIGN.COM</span>
               </div>
             </div>
 
@@ -416,7 +414,7 @@ export default function App() {
 
           <div className="pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[12px] text-[#9EA2AA]">
             <p>© 2026 RR SPACE DESIGN (Rajeev Ram Space Design). All rights reserved.</p>
-            <p>rajeev8235eev@gmail.com · +91 82352 68428 · RRSPACEDESIGN.COM</p>
+            <p>rrspacedesign@gmail.com · +91 82352 68428</p>
           </div>
         </div>
       </footer>

@@ -30,7 +30,7 @@ const SAMPLE_BOOKING: ConsultationBooking = {
 
 test('constants point to the studio phone, email, and Web3Forms endpoint', () => {
   assert.equal(STUDIO_WHATSAPP_NUMBER, '918235268428');
-  assert.equal(STUDIO_EMAIL, 'rajeev8235eev@gmail.com');
+  assert.equal(STUDIO_EMAIL, 'rrspacedesign@gmail.com');
   assert.equal(WEB3FORMS_ENDPOINT, 'https://api.web3forms.com/submit');
 });
 
