@@ -16,9 +16,10 @@ import {
   BUDGET_RANGES,
 } from '../data/studioData';
 import {
-  FORMSUBMIT_ENDPOINT,
+  WEB3FORMS_ENDPOINT,
   STUDIO_EMAIL,
-  buildFormSubmitPayload,
+  getWeb3FormsAccessKey,
+  buildWeb3FormsPayload,
   buildWhatsAppUrl,
   buildDirectWhatsAppUrl,
 } from '../utils/consultationNotifications';
@@ -168,17 +169,23 @@ export function ConsultationSection({
     persistBookings(updated);
     setSubmittedBooking(booking);
     setErrors({});
+    const accessKey = getWeb3FormsAccessKey();
+    if (!accessKey) {
+      setEmailStatus('error');
+      return;
+    }
+
     setIsSubmitting(true);
     setEmailStatus('sending');
 
     try {
-      const response = await fetch(FORMSUBMIT_ENDPOINT, {
+      const response = await fetch(WEB3FORMS_ENDPOINT, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
         },
-        body: JSON.stringify(buildFormSubmitPayload(booking)),
+        body: JSON.stringify(buildWeb3FormsPayload(booking, accessKey)),
       });
 
       if (!response.ok) {

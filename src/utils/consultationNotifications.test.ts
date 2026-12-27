@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import {
   STUDIO_EMAIL,
   STUDIO_WHATSAPP_NUMBER,
-  FORMSUBMIT_ENDPOINT,
+  WEB3FORMS_ENDPOINT,
+  getWeb3FormsAccessKey,
   buildWhatsAppMessage,
   buildWhatsAppUrl,
   buildDirectWhatsAppUrl,
-  buildFormSubmitPayload,
+  buildWeb3FormsPayload,
 } from './consultationNotifications';
 import type { ConsultationBooking } from '../components/ConsultationSection';
 
@@ -27,10 +28,14 @@ const SAMPLE_BOOKING: ConsultationBooking = {
   createdAt: '27 Dec 2026',
 };
 
-test('constants point to the studio phone and email', () => {
+test('constants point to the studio phone, email, and Web3Forms endpoint', () => {
   assert.equal(STUDIO_WHATSAPP_NUMBER, '918235268428');
   assert.equal(STUDIO_EMAIL, 'rajeev8235eev@gmail.com');
-  assert.equal(FORMSUBMIT_ENDPOINT, 'https://formsubmit.co/ajax/rajeev8235eev@gmail.com');
+  assert.equal(WEB3FORMS_ENDPOINT, 'https://api.web3forms.com/submit');
+});
+
+test('getWeb3FormsAccessKey returns empty string when env var is unset', () => {
+  assert.equal(getWeb3FormsAccessKey(), '');
 });
 
 test('buildWhatsAppMessage includes key booking details', () => {
@@ -61,13 +66,13 @@ test('buildDirectWhatsAppUrl creates a valid studio WhatsApp link', () => {
   );
 });
 
-test('buildFormSubmitPayload populates email metadata and all fields', () => {
-  const payload = buildFormSubmitPayload(SAMPLE_BOOKING);
-  assert.equal(payload._replyto, 'rohan@example.com');
-  assert.equal(payload._template, 'table');
-  assert.equal(payload._captcha, 'false');
-  assert.match(payload._subject, /RRS-2026-4821/);
-  assert.match(payload._subject, /Rohan Deshmukh/);
+test('buildWeb3FormsPayload populates access key, metadata, and booking fields', () => {
+  const payload = buildWeb3FormsPayload(SAMPLE_BOOKING, 'test-key-123');
+  assert.equal(payload.access_key, 'test-key-123');
+  assert.equal(payload.from_name, 'RR SPACE DESIGN Website');
+  assert.equal(payload.replyto, 'rohan@example.com');
+  assert.match(payload.subject, /RRS-2026-4821/);
+  assert.match(payload.subject, /Rohan Deshmukh/);
   assert.equal(payload.Reference, 'RRS-2026-4821');
   assert.equal(payload.Name, 'Rohan Deshmukh');
   assert.equal(payload.Phone, '+91 98765 43210');

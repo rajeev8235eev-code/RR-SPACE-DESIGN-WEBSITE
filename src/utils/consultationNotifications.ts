@@ -2,7 +2,12 @@ import type { ConsultationBooking } from '../components/ConsultationSection';
 
 export const STUDIO_WHATSAPP_NUMBER = '918235268428';
 export const STUDIO_EMAIL = 'rajeev8235eev@gmail.com';
-export const FORMSUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${STUDIO_EMAIL}`;
+export const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
+
+export function getWeb3FormsAccessKey(): string {
+  const env = (import.meta as { env?: Record<string, string | undefined> }).env;
+  return env?.VITE_WEB3FORMS_ACCESS_KEY?.trim() ?? '';
+}
 
 export function buildWhatsAppMessage(booking: ConsultationBooking): string {
   const lines = [
@@ -34,12 +39,15 @@ export function buildDirectWhatsAppUrl(
   return `https://wa.me/${STUDIO_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 }
 
-export function buildFormSubmitPayload(booking: ConsultationBooking): Record<string, string> {
+export function buildWeb3FormsPayload(
+  booking: ConsultationBooking,
+  accessKey: string
+): Record<string, string> {
   return {
-    _subject: `New Consultation Request (${booking.reference}) — ${booking.fullName}`,
-    _template: 'table',
-    _captcha: 'false',
-    _replyto: booking.email,
+    access_key: accessKey,
+    subject: `New Consultation Request (${booking.reference}) — ${booking.fullName}`,
+    from_name: 'RR SPACE DESIGN Website',
+    replyto: booking.email,
     Reference: booking.reference,
     Name: booking.fullName,
     Phone: booking.phone,
